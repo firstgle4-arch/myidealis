@@ -1,0 +1,14 @@
+node_modules/
+npm-debug.log
+.env
+.DS_Store
+*.log
+tmp/
+/dist/
+coverage/
+test_render.js
+.vscode/
+
+# Generated artifacts — rebuilt on install / first run.
+data/listings.csv
+cartocss/style.xml
