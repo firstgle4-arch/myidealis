@@ -1,0 +1,26 @@
+{
+  "name": "myidealis",
+  "version": "1.0.0",
+  "description": "idealista-style property map: dual-mode rendering (CartoCSS tiles vs. clickable markers) over Google Maps, powered by Node.js + node-mapnik.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "build:style": "cd cartocss && node ../node_modules/carto/bin/carto project.mml > style.xml",
+    "build:data": "node data/generate.js 500000"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["idealista", "real-estate", "map", "mapnik", "cartocss", "google-maps"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "carto": "^1.2.0",
+    "compression": "^1.8.1",
+    "express": "^5.2.1",
+    "lru-cache": "^11.3.5",
+    "mapnik": "^4.5.9",
+    "morgan": "^1.10.1",
+    "rbush": "^4.0.1"
+  }
+}
