@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>idealista-clone · map search</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">idealista<span class="clone">-clone</span></div>
+    <div class="card banner">
+      <div class="banner-title">New listings by email</div>
+      <button class="btn primary"><span class="bell">🔔</span> Save search</button>
+    </div>
+    <button id="go-to-list" class="btn outline">☰ Go to list</button>
+    <div class="group">
+      <label>Type of transaction</label>
+      <select id="operation">
+        <option value="">Any</option>
+        <option value="sale" selected>Buy</option>
+        <option value="rent">Rent</option>
+      </select>
+    </div>
+    <div class="group">
+      <label>Property type</label>
+      <select disabled><option>Homes</option></select>
+    </div>
+    <div class="group">
+      <label>Price</label>
+      <div class="row">
+        <select id="pmin"><option value="">Min</option></select>
+        <select id="pmax"><option value="">Max</option></select>
+      </div>
+    </div>
+    <div class="group">
+      <label>Size (m²)</label>
+      <div class="row">
+        <select disabled><option>Min</option></select>
+        <select disabled><option>Max</option></select>
+      </div>
+    </div>
+    <div class="debug" id="debug"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="topbar">
+      <div id="count" class="count-pill">loading…</div>
+      <div class="spacer"></div>
+      <div class="search-wrap">
+        <input id="search" placeholder="Neighbourhood, city, municipality" />
+      </div>
+    </div>
+    <div id="map"></div>
+    <div id="mode-pill" class="mode-pill">–</div>
+  </main>
+
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+  <script>
+    (function () {
+      const k = window.__CONFIG__.googleMapsApiKey;
+      if (!k) {
+        document.getElementById('map').innerText =
+          'Missing GOOGLE_MAPS_API_KEY on the server.';
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(k) +
+        '&callback=window.__boot&loading=async&v=weekly';
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

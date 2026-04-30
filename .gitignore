@@ -9,6 +9,6 @@ coverage/
 test_render.js
 .vscode/
 
-# Generated artifacts — rebuilt on install / first run.
+# Generated artifacts — rebuilt on first run.
 data/listings.csv
 cartocss/style.xml
