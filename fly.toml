@@ -21,6 +21,15 @@ primary_region = "cdg"
     soft_limit = 150
 
 [[vm]]
-  memory = "1gb"
+  memory = "2gb"
   cpu_kind = "shared"
   cpus = 1
+
+[checks.http]
+  type = "http"
+  port = 8080
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "30s"
+  method = "GET"
+  path = "/api/count?bbox=-10,35,5,44"

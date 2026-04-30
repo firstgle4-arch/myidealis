@@ -106,8 +106,25 @@ function lonLatToMerc(lon, lat) {
   return [x, y];
 }
 
-// ---- Tile cache ----
-const tileCache = new LRUCache({ max: 2000, ttl: 1000 * 60 * 30 });
+// ---- Tile cache + render concurrency limit ----
+const tileCache = new LRUCache({ max: 4000, ttl: 1000 * 60 * 60 });
+const MAX_CONCURRENT = parseInt(process.env.TILE_CONCURRENCY || '4', 10);
+let inFlight = 0;
+const waiters = [];
+function acquire() {
+  return new Promise((resolve) => {
+    const tryAcquire = () => {
+      if (inFlight < MAX_CONCURRENT) { inFlight++; resolve(); }
+      else waiters.push(tryAcquire);
+    };
+    tryAcquire();
+  });
+}
+function release() {
+  inFlight--;
+  const w = waiters.shift();
+  if (w) w();
+}
 
 function renderTile(z, x, y) {
   const key = `${z}/${x}/${y}`;
@@ -195,11 +212,35 @@ app.get('/api/listing/:id', (req, res) => {
   res.json(rec);
 });
 
+// 1x1 transparent PNG for empty tiles (skip mapnik render entirely).
+const EMPTY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=',
+  'base64'
+);
+
 app.get('/tiles/:z/:x/:y.png', async (req, res) => {
   const z = parseInt(req.params.z, 10);
   const x = parseInt(req.params.x, 10);
   const y = parseInt(req.params.y, 10);
   if ([z, x, y].some(Number.isNaN) || z < 0 || z > 20) return res.status(400).end();
+  // Cache hit fast-path (no semaphore).
+  const key = `${z}/${x}/${y}`;
+  const hit = tileCache.get(key);
+  if (hit) {
+    res.set('Content-Type', 'image/png');
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.send(hit);
+  }
+  // Empty-tile fast-path: skip mapnik for tiles with no listings.
+  const [w, s, e, n] = tileBounds(z, x, y);
+  const tileHits = tree.collides({ minX: w, minY: s, maxX: e, maxY: n });
+  if (!tileHits) {
+    tileCache.set(key, EMPTY_PNG);
+    res.set('Content-Type', 'image/png');
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.send(EMPTY_PNG);
+  }
+  await acquire();
   try {
     const buf = await renderTile(z, x, y);
     res.set('Content-Type', 'image/png');
@@ -208,6 +249,8 @@ app.get('/tiles/:z/:x/:y.png', async (req, res) => {
   } catch (err) {
     console.error('[tile]', z, x, y, err);
     res.status(500).end();
+  } finally {
+    release();
   }
 });
 
