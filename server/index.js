@@ -213,6 +213,6 @@ app.get('/tiles/:z/:x/:y.png', async (req, res) => {
 
 app.use(express.static(PUBLIC_DIR, { index: 'index.html' }));
 
-app.listen(PORT, () => {
-  console.log(`[server] listening on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[server] listening on http://0.0.0.0:${PORT}`);
 });
